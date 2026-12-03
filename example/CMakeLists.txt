@@ -47,6 +47,8 @@ if((CMAKE_CXX_COMPILER_ID STREQUAL "MSVC") AND (CMAKE_SYSTEM_PROCESSOR STREQUAL 
     endif()
 endif()
 
-if(CMAKE_VERSION VERSION_GREATER_EQUAL 4.5.0)
+# 'import std' is only supported by some generators (e.g. not FASTBuild); CMake reports why when it is unavailable.
+#
+if((CMAKE_VERSION VERSION_GREATER_EQUAL 4.5.0) AND (CMAKE_CXX_COMPILER_IMPORT_STD_ERROR_MESSAGE STREQUAL ""))
     add_subdirectory(CommandLineModule)
 endif()
