@@ -47,6 +47,12 @@ if((CMAKE_CXX_COMPILER_ID STREQUAL "MSVC") AND (CMAKE_SYSTEM_PROCESSOR STREQUAL 
     endif()
 endif()
 
-if(CMAKE_VERSION VERSION_GREATER_EQUAL 4.5.0)
-    add_subdirectory(CommandLineModule)
+# 'import std' is only supported by some generators (e.g. not FASTBuild); CMake reports why when it is unavailable.
+#
+if((CMAKE_VERSION VERSION_GREATER_EQUAL 4.5.0) AND (CMAKE_CXX_COMPILER_IMPORT_STD_ERROR_MESSAGE STREQUAL ""))
+
+    # clang-22 appears to have problems with the 'import std' feature, so we disable it for that compiler for now.
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+        add_subdirectory(CommandLineModule)
+    endif()
 endif()
