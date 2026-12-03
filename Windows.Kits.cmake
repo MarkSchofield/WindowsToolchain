@@ -29,6 +29,7 @@
 # | CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION            | The version of the Windows SDK to use. Defaults to the highest installed, that is no higher than CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION_MAXIMUM |
 # | CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION_MAXIMUM    | The maximum version of the Windows SDK to use, for example '10.0.19041.0'. Defaults to nothing                                                    |
 # | CMAKE_WINDOWS_KITS_10_DIR                           | The location of the root of the Windows Kits 10 directory.                                                                                        |
+# | WINDOWS_KITS_LIB_PATH                               | The path to the folder containing the Windows Kits library files. Defaults to the MSI-installed, CMAKE_WINDOWS_KITS_10_DIR-relative path.         |
 #
 # The following variables will be set:
 #
@@ -47,6 +48,15 @@
 include_guard()
 
 include("${CMAKE_CURRENT_LIST_DIR}/WSL.cmake")
+
+# Add variables to 'CMAKE_TRY_COMPILE_PLATFORM_VARIABLES' that influence this file's behavior in 'try compile'.
+#
+list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES
+    CMAKE_VS_PLATFORM_TOOLSET_HOST_ARCHITECTURE
+    CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION
+    CMAKE_WINDOWS_KITS_10_DIR
+    WINDOWS_KITS_LIB_PATH
+)
 
 if(NOT CMAKE_SYSTEM_VERSION)
     set(CMAKE_SYSTEM_VERSION ${CMAKE_HOST_SYSTEM_VERSION})
@@ -105,12 +115,20 @@ if(NOT CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION)
     message(FATAL_ERROR "A Windows SDK could not be found.")
 endif()
 
+# Set the WINDOWS_KITS_* paths that are CMAKE_WINDOWS_KITS_10_DIR-relative
+#
 set(WINDOWS_KITS_BIN_PATH "${CMAKE_WINDOWS_KITS_10_DIR}/bin/${CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION}" CACHE PATH "" FORCE)
 set(WINDOWS_KITS_INCLUDE_PATH "${CMAKE_WINDOWS_KITS_10_DIR}/include/${CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION}" CACHE PATH "" FORCE)
-set(WINDOWS_KITS_LIB_PATH "${CMAKE_WINDOWS_KITS_10_DIR}/lib/${CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION}" CACHE PATH "" FORCE)
 set(WINDOWS_KITS_REFERENCES_PATH "${CMAKE_WINDOWS_KITS_10_DIR}/References" CACHE PATH "" FORCE)
 set(WINDOWS_KITS_PLATFORM_PATH "${CMAKE_WINDOWS_KITS_10_DIR}/Platforms/UAP/${CMAKE_SYSTEM_VERSION}/Platform.xml" CACHE PATH "" FORCE)
 
+# WINDOWS_KITS_LIB_PATH can be set by a caller when it is _not_ CMAKE_WINDOWS_KITS_10_DIR-relative (e.g. NuGet-packaged Windows SDK).
+# The value will default to the CMAKE_WINDOWS_KITS_10_DIR-relative path used by the MSI installation of the Windows SDK.
+if(NOT WINDOWS_KITS_LIB_PATH)
+    set(WINDOWS_KITS_LIB_PATH "${CMAKE_WINDOWS_KITS_10_DIR}/lib/${CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION}" CACHE PATH "" FORCE)
+endif()
+
+# Check that the necessary WINDOWS_KITS_* paths
 if(NOT EXISTS ${WINDOWS_KITS_BIN_PATH})
     message(FATAL_ERROR "Windows SDK ${CMAKE_VS_WINDOWS_TARGET_PLATFORM_VERSION} cannot be found: Folder '${WINDOWS_KITS_BIN_PATH}' does not exist.")
 endif()
